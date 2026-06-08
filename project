@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco-English: Make me GROW</title>
+    <style>
+        :root {
+            --bg-color: #f0f7f4;
+            --text-color: #2d4a43;
+            --primary-green: #4caf50;
+            --progress-bg: #e0e0e0;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 40px 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Topo Centralizado: Mensagem em inglês */
+        header {
+            text-align: center;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+
+        h1 strong {
+            color: var(--primary-green);
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        /* Centro: Planta e Barra de Progresso */
+        .center-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            flex-grow: 1;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .plant-display {
+            font-size: 120px;
+            min-height: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease;
+            user-select: none;
+        }
+
+        /* Efeito de pulo ao regar */
+        .bounce {
+            animation: jump 0.4s ease;
+        }
+
+        @keyframes jump {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15) translateY(-10px); }
+            100% { transform: scale(1); }
+        }
+
+        .stage-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Barra de Progresso */
+        .progress-container {
+            width: 100%;
+            background-color: var(--progress-bg);
+            border-radius: 20px;
+            padding: 4px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .progress-bar {
+            width: 0%;
+            height: 20px;
+            background-color: var(--primary-green);
+            border-radius: 20px;
+            transition: width 0.3s ease;
+        }
+
+        .counter-text {
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        /* Parte Inferior: Botão do Regador */
+        footer {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .watering-can-btn {
+            background-color: #2196f3;
+            color: white;
+            border: none;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 10px var(--shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            position: relative;
+            transition: transform 0.1s, background-color 0.2s;
+            min-height: 48px;
+        }
+
+        .watering-can-btn:hover {
+            background-color: #1e88e5;
+            transform: scale(1.05);
+        }
+
+        .watering-can-btn:active {
+            transform: scale(0.95);
+        }
+
+        .watering-can-btn span {
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .win-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(240, 247, 244, 0.85);
+            backdrop-filter: blur(8px); /* Desfoca o jogo no fundo */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .win-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .win-card {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            transform: translateY(20px);
+            transition: transform 0.5s ease;
+        }
+
+        .win-overlay.active .win-card {
+            transform: translateY(0);
+        }
+
+        .win-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+
+        .win-title {
+            font-size: 2rem;
+            color: var(--primary-green);
+            margin-bottom: 15px;
+            font-weight: 800;
+        }
+
+        .win-subtitle {
+            font-size: 1.2rem;
+            color: #555;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        .btn-restart {
+            background-color: var(--text-color);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.2s;
+        }
+
+        .btn-restart:hover {
+            background-color: var(--primary-green);
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP CENTRAL -->
+    <header>
+        <h1>Make me <strong>GROW</strong></h1>
+    </header>
+
+    <!-- MEIO: IMAGEM + PROGRESSÃO -->
+    <div class="center-container">
+        <div id="plant" class="plant-display" aria-label="Current stage: Soil">🟫</div>
+        <div id="stage-name" class="stage-text">Soil</div>
+        
+        <div class="progress-container">
+            <div id="progress" class="progress-bar"></div>
+        </div>
+        <div id="counter" class="counter-text">Clicks: 0 / 75</div>
+    </div>
+
+    <!-- BAIXO CENTRAL: BOTÃO REGADOR -->
+    <footer>
+        <button id="water-btn" class="watering-can-btn" onclick="water()" aria-label="Water the plant">
+            💧
+            <span>Water</span>
+        </button>
+    </footer>
+
+    <!-- TELA DE GANHADOR -->
+    <div id="win-screen" class="win-overlay">
+        <div class="win-card">
+            <div class="win-icon">🌲✨</div>
+            <h2 class="win-title">You made it!! Congrats 🎉🎉</h2>
+            <p class="win-subtitle">Keep taking care of us!! 🌱🌾</p>
+            <button class="btn-restart" onclick="resetGame()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        let clicks = 0;
+        const maxClicks = 75;
+
+        const stages = [
+            { min: 0,  icon: "🟫", name: "Soil (Terra)" },
+            { min: 10, icon: "🌱", name: "Seed (Semente)" },
+            { min: 20, icon: "🌿", name: "Plant (Planta)" },
+            { min: 30, icon: "🍃", name: "Sprout with Leaves (Desabrochar)" },
+            { min: 50, icon: "🌳", name: "Tree (Árvore)" },
+            { min: 75, icon: "🌲", name: "Big Tree (Árvore Maior)" }
+        ];
+
+        function water() {
+            if (clicks < maxClicks) {
+                clicks++;
+                updateApp();
+                triggerAnimation();
+
+                // Dispara a tela de vitória no clique 75
+                if (clicks === maxClicks) {
+                    setTimeout(() => {
+                        document.getElementById("win-screen").classList.add("active");
+                    }, 500); // Pequeno atraso para o aluno ver a árvore crescer antes do pop-up
+                }
+            }
+        }
+
+        function updateApp() {
+            const progressPercent = (clicks / maxClicks) * 100;
+            document.getElementById("progress").style.width = `${progressPercent}%`;
+            document.getElementById("counter").innerText = `Clicks: ${clicks} / ${maxClicks}`;
+
+            let currentStage = stages[0];
+            for (let i = 0; i < stages.length; i++) {
+                if (clicks >= stages[i].min) {
+                    currentStage = stages[i];
+                }
+            }
+
+            const plantDiv = document.getElementById("plant");
+            plantDiv.innerText = currentStage.icon;
+            plantDiv.setAttribute("aria-label", `Current stage: ${currentStage.name}`);
+            document.getElementById("stage-name").innerText = currentStage.name;
+        }
+
+        function triggerAnimation() {
+            const plantDiv = document.getElementById("plant");
+            plantDiv.classList.remove("bounce");
+            void plantDiv.offsetWidth; 
+            plantDiv.classList.add("bounce");
+        }
+
+        function resetGame() {
+            clicks = 0;
+            document.getElementById("win-screen").classList.remove("active");
+            updateApp();
+        }
+    </script>
+</body>
+</html>
